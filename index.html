@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Globetrotter Companion - Tu Guía de Viaje Mundial</title>
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-dark: #0369a1;
+            --bg-dark: #0f172a;
+            --bg-light: #f8fafc;
+            --text-main: #334155;
+            --text-light: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: var(--bg-dark);
+            color: white;
+            padding: 2.5rem 1rem;
+            text-align: center;
+            border-bottom: 4px solid var(--primary);
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        header p {
+            color: var(--text-light);
+            font-size: 1.1rem;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            flex: 1;
+        }
+
+        .section-card {
+            background: white;
+            padding: 1.8rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.2rem;
+            color: var(--bg-dark);
+            border-left: 5px solid var(--primary);
+            padding-left: 12px;
+        }
+
+        .tools-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .tools-grid {
+                flex-direction: row;
+            }
+            .tools-grid > div {
+                flex: 1;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--bg-dark);
+        }
+
+        select, input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 1rem;
+            color: var(--bg-dark);
+            outline: none;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+
+        .converter-container {
+            background: #f8fafc;
+            padding: 1.2rem;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .converter-inputs {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .btn-convert {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 0.5rem;
+            transition: background 0.2s;
+        }
+
+        .btn-convert:hover {
+            background: var(--primary-dark);
+        }
+
+        .result-box {
+            background: #e2e8f0;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-top: 1rem;
+            color: var(--bg-dark);
+        }
+
+        .rate-status {
+            font-size: 0.8rem;
+            text-align: center;
+            margin-top: 0.6rem;
+            color: var(--text-light);
+        }
+
+        .rate-status.live {
+            color: #16a34a;
+            font-weight: 600;
+        }
+
+        .rate-status.offline {
+            color: #ca8a04;
+            font-weight: 600;
+        }
+
+        .info-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .info-layout {
+                flex-direction: row;
+            }
+            .info-text { flex: 1.5; }
+            .info-map { flex: 1; }
+        }
+
+        .map-container iframe {
+            width: 100%;
+            height: 300px;
+            border: none;
+            border-radius: 10px;
+        }
+
+        .places-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .place-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .place-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+
+        .place-icon {
+            width: 100%;
+            height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.4rem;
+            background: linear-gradient(135deg, #e0f2fe, #f0f9ff);
+            color: var(--primary-dark);
+        }
+
+        .place-content {
+            padding: 1.2rem;
+        }
+
+        .place-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--bg-dark);
+        }
+
+        .place-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .place-tag {
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #e0f2fe;
+            color: var(--primary-dark);
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .place-desc {
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+
+        .place-note {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            margin-top: 0.6rem;
+            font-style: italic;
+        }
+
+        footer {
+            background-color: var(--bg-dark);
+            color: #cbd5e1;
+            text-align: center;
+            padding: 1.5rem 1rem;
+            font-size: 0.95rem;
+            border-top: 3px solid var(--primary);
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>✈️ Globetrotter Companion</h1>
+        <p>Tu guía turística y conversor multidivisa global</p>
+    </header>
+
+    <main>
+        <div class="section-card">
+            <div class="tools-grid">
+                <!-- Selector Global de Países -->
+                <div>
+                    <h2 class="section-title">📍 Elige tu Destino</h2>
+                    <div class="form-group">
+                        <label for="country-selector">Selecciona un país del mundo:</label>
+                        <select id="country-selector" onchange="updateCountryDetails()">
+                            <optgroup label="América del Norte">
+                                <option value="US">Estados Unidos 🇺🇸</option>
+                                <option value="CA">Canadá 🇨🇦</option>
+                                <option value="MX">México 🇲🇽</option>
+                            </optgroup>
+                            <optgroup label="Centroamérica">
+                                <option value="GT" selected>Guatemala 🇬🇹</option>
+                                <option value="PA">Panamá 🇵🇦</option>
+                                <option value="CR">Costa Rica 🇨🇷</option>
+                                <option value="HN">Honduras 🇭🇳</option>
+                                <option value="SV">El Salvador 🇸🇻</option>
+                                <option value="NI">Nicaragua 🇳🇮</option>
+                                <option value="BZ">Belice 🇧🇿</option>
+                            </optgroup>
+                            <optgroup label="El Caribe & Sudamérica">
+                                <option value="CO">Colombia 🇨🇴</option>
+                                <option value="AR">Argentina 🇦🇷</option>
+                                <option value="BR">Brasil 🇧🇷</option>
+                                <option value="CL">Chile 🇨🇱</option>
+                                <option value="PE">Perú 🇵🇪</option>
+                                <option value="VE">Venezuela 🇻🇪</option>
+                                <option value="EC">Ecuador 🇪🇨</option>
+                                <option value="DO">República Dominicana 🇩🇴</option>
+                                <option value="CU">Cuba 🇨🇺</option>
+                            </optgroup>
+                            <optgroup label="Europa (Eurozona)">
+                                <option value="DE">Alemania 🇩🇪</option>
+                                <option value="FR">Francia 🇫🇷</option>
+                                <option value="ES">España 🇪🇸</option>
+                                <option value="IT">Italia 🇮🇹</option>
+                            </optgroup>
+                            <optgroup label="Asia, Medio Oriente & África">
+                                <option value="CN">China 🇨🇳</option>
+                                <option value="JP">Japón 🇯🇵</option>
+                                <option value="SA">Arabia Saudita 🇸🇦</option>
+                                <option value="QA">Qatar 🇶🇦</option>
+                                <option value="MA">Marruecos 🇲🇦</option>
+                                <option value="TR">Turquía 🇹🇷</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Conversor Universal -->
+                <div>
+                    <h2 class="section-title">💱 Conversor Universal</h2>
+                    <div class="converter-container">
+                        <div class="form-group">
+                            <label>Cantidad y Origen:</label>
+                            <div class="converter-inputs">
+                                <input type="number" id="convert-amount" value="1" min="1" placeholder="Monto">
+                                <select id="convert-from" style="width: 130px;"></select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Convertir a Destino:</label>
+                            <select id="convert-to"></select>
+                        </div>
+                        <button class="btn-convert" onclick="performConversion()">Calcular Cambio</button>
+                        <div class="result-box" id="conversion-result">Cargando divisas...</div>
+                        <p class="rate-status" id="rate-status">🔄 Conectando con servicio de tasas en vivo...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información Histórica y Geográfica -->
+        <div class="section-card">
+            <h2 class="section-title" id="country-info-title">Sobre el País</h2>
+            <div class="info-layout">
+                <div class="info-text">
+                    <p id="country-history">Cargando información histórica...</p>
+                </div>
+                <div class="info-map">
+                    <div class="map-container">
+                        <iframe id="country-map" src=""></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Los 10 lugares turísticos recomendados -->
+        <div class="section-card">
+            <h2 class="section-title" id="tourist-title">⭐ 10 Destinos Turísticos Imperdibles</h2>
+            <p class="place-note">Los íconos son solo de referencia visual por categoría (no corresponden a fotografías reales de cada sitio).</p>
+            <div class="places-grid" id="places-container"></div>
+        </div>
+    </main>
+
+    <footer>
+        <p>Derechos Reservados &copy; 2026: Mgtr. Elkis H. Mora Chérigo.</p>
+    </footer>
+
+    <script>
+        // --- 1. BASE DE DATOS DE DIVISAS (Fijadas a 1 USD base) ---
+        const currencies = {
+            "USD": { name: "Dólar Estadounidense ($)", rate: 1.0 },
+            "EUR": { name: "Euro (€)", rate: 0.92 },
+            "GTQ": { name: "Quetzal Guatemalteco (Q)", rate: 7.75 },
+            "PAB": { name: "Balboa / USD Panameño (B/.)", rate: 1.0 },
+            "CRC": { name: "Colón Costarricense (₡)", rate: 512.0 },
+            "HNL": { name: "Lempira Hondureño (L)", rate: 24.6 },
+            "SVC": { name: "Colón / USD Salvadoreño ($)", rate: 1.0 },
+            "NIO": { name: "Córdoba Nicaragüense (C$)", rate: 36.8 },
+            "BZD": { name: "Dólar Beliceño (BZ$)", rate: 2.0 },
+            "CAD": { name: "Dólar Canadiense (C$)", rate: 1.35 },
+            "MXN": { name: "Peso Mexicano ($)", rate: 17.1 },
+            "COP": { name: "Peso Colombiano ($)", rate: 3950.0 },
+            "ARS": { name: "Peso Argentino ($)", rate: 840.0 },
+            "BRL": { name: "Real Brasileño (R$)", rate: 4.95 },
+            "CLP": { name: "Peso Chileno ($)", rate: 940.0 },
+            "PEN": { name: "Sol Peruano (S/.)", rate: 3.78 },
+            "VES": { name: "Bolívar Venezolano (Bs.F)", rate: 36.2 },
+            "ECS": { name: "Dólar Ecuatoriano ($)", rate: 1.0 },
+            "DOP": { name: "Peso Dominicano (RD$)", rate: 59.0 },
+            "CUP": { name: "Peso Cubano ($)", rate: 24.0 },
+            "CNY": { name: "Yuan Chino (¥)", rate: 7.19 },
+            "JPY": { name: "Yen Japonés (¥)", rate: 150.3 },
+            "SAR": { name: "Riyal Saudí (SR)", rate: 3.75 },
+            "QAR": { name: "Riyal Catarí (QR)", rate: 3.64 },
+            "MAD": { name: "Dírham Marroquí (DH)", rate: 10.1 },
+            "TRY": { name: "Lira Turca (₺)", rate: 31.2 }
+        };
+
+        // --- 2. BASE DE DATOS GEOGRÁFICA E HISTÓRICA CON LUGARES REALES ---
+        const countriesData = {
+            "US": { name: "Estados Unidos", currency: "USD", history: "Nación norteamericana fundada en 1776 a partir de trece colonias británicas. Ha evolucionado hasta convertirse en una de las principales potencias del mundo.", bbox: "-125.0%2C24.0%2C-66.0%2C49.0", 
+                customPlaces: [
+                    { n: "Estatua de la Libertad", d: "Icónico monumento neoclásico en la bahía de Nueva York, regalo de Francia en 1886 y símbolo mundial de libertad." },
+                    { n: "Gran Cañón del Colorado", d: "Impresionante garganta de casi 450 km tallada por el río Colorado, con paredes de roca de hasta 1.800 metros de profundidad." },
+                    { n: "Central Park NY", d: "Extenso pulmón verde de 341 hectáreas en pleno Manhattan, con lagos, senderos y espacios para descanso urbano." },
+                    { n: "Times Square", d: "Cruce comercial y de entretenimiento repleto de pantallas gigantes, considerado el corazón vibrante de Nueva York." },
+                    { n: "Puente Golden Gate", d: "Puente colgante de color rojo anaranjado que cruza la bahía de San Francisco, obra maestra de la ingeniería de 1937." },
+                    { n: "Parque Yellowstone", d: "Primer parque nacional del mundo, famoso por géiseres como Old Faithful, aguas termales y abundante vida silvestre." },
+                    { n: "Disneyland California", d: "Primer parque temático de Disney, inaugurado en 1955, con atracciones clásicas y castillos de cuento de hadas." },
+                    { n: "Hollywood", d: "Distrito de Los Ángeles asociado a la industria del cine, hogar del famoso letrero y el Paseo de la Fama." },
+                    { n: "Las Vegas Strip", d: "Avenida repleta de casinos, hoteles temáticos y espectáculos nocturnos que definen la vida nocturna del desierto de Nevada." },
+                    { n: "El Capitolio", d: "Sede del Congreso de los Estados Unidos en Washington D.C., con su icónica cúpula blanca neoclásica." }
+                ] },
+            
+            "CA": { name: "Canadá", currency: "CAD", history: "El segundo país más grande del mundo por territorio. Famoso por sus impresionantes paisajes naturales, lagos glaciares y su herencia multicultural.", bbox: "-141.0%2C41.0%2C-52.0%2C83.0",
+                customPlaces: [
+                    { n: "Cataratas del Niágara", d: "Conjunto de tres poderosas cascadas en la frontera con Estados Unidos, uno de los saltos de agua más visitados del mundo." },
+                    { n: "Parque Nacional Banff", d: "Primer parque nacional de Canadá, con montañas rocosas, lagos turquesa y abundante fauna alpina." },
+                    { n: "Torre CN", d: "Torre de comunicaciones de 553 metros en Toronto, con mirador de piso de vidrio y vistas panorámicas de la ciudad." },
+                    { n: "Viejo Quebec", d: "Único casco histórico amurallado al norte de México, declarado Patrimonio de la Humanidad por su arquitectura de estilo europeo." },
+                    { n: "Vancouver Waterfront", d: "Paseo costero que combina rascacielos modernos con vistas a montañas nevadas y el océano Pacífico." },
+                    { n: "Lago Louise", d: "Lago glaciar de aguas color turquesa rodeado de picos nevados dentro del Parque Nacional Banff." },
+                    { n: "Parque Jasper", d: "El parque nacional más grande de las Rocosas canadienses, ideal para observar auroras boreales y glaciares." },
+                    { n: "Montreal Histórico", d: "Barrio antiguo de calles empedradas y arquitectura colonial francesa a orillas del río San Lorenzo." },
+                    { n: "Isla del Príncipe Eduardo", d: "Pequeña isla marítima famosa por sus playas de arena roja, acantilados y ser escenario de 'Ana de las Tejas Verdes'." },
+                    { n: "Whistler Blackcomb", d: "Estación de esquí de montaña reconocida internacionalmente, sede de pruebas alpinas de los Juegos Olímpicos de 2010." }
+                ] },
+            
+            "MX": { name: "México", currency: "MXN", history: "Cuna de grandes civilizaciones como los aztecas y los mayas. Ofrece una cultura única llena de tradiciones coloridas y una de las gastronomías más famosas del planeta.", bbox: "-118.0%2C14.0%2C-86.0%2C33.0",
+                customPlaces: [
+                    { n: "Chichén Itzá", d: "Antigua ciudad maya con la pirámide de Kukulcán como ícono, declarada una de las nuevas siete maravillas del mundo." },
+                    { n: "Teotihuacán", d: "Extensa metrópoli prehispánica con las pirámides del Sol y la Luna, uno de los centros ceremoniales más grandes de Mesoamérica." },
+                    { n: "Cancún y Riviera Maya", d: "Franja costera caribeña de aguas turquesa, arrecifes de coral y modernos complejos hoteleros frente al mar." },
+                    { n: "Centro Histórico CDMX", d: "Corazón colonial de la Ciudad de México, con el Zócalo, la Catedral Metropolitana y el Palacio Nacional." },
+                    { n: "Oaxaca de Juárez", d: "Ciudad colonial reconocida por su gastronomía, textiles artesanales y celebraciones del Día de los Muertos." },
+                    { n: "San Miguel de Allende", d: "Pueblo colonial de calles empedradas y fachadas coloridas, famoso por su iglesia neogótica La Parroquia." },
+                    { n: "Tulum", d: "Sitio arqueológico maya construido sobre acantilados frente al mar Caribe, único entre las ruinas costeras de la región." },
+                    { n: "Cabo San Lucas", d: "Destino de playa en la punta de Baja California, conocido por el arco natural de El Arco y la pesca deportiva." },
+                    { n: "Palenque", d: "Ciudad maya rodeada de selva, célebre por sus templos y el Palacio con su torre observatoria." },
+                    { n: "Guadalajara y Tequila", d: "Cuna del mariachi y la charrería, cercana a los campos de agave azul donde nace el tequila." }
+                ] },
+            
+            "GT": { name: "Guatemala", currency: "GTQ", history: "Corazón del antiguo Imperio Maya. Destaca por su profunda herencia cultural nativa, imponentes paisajes de volcanes activos y lagos sagrados de las tierras altas.", bbox: "-92.2%2C13.7%2C-88.2%2C17.8",
+                customPlaces: [
+                    { n: "Parque Nacional Tikal", d: "Antigua capital maya rodeada de selva tropical, con templos piramidales que sobresalen por encima del dosel forestal." },
+                    { n: "Antigua Guatemala", d: "Ciudad colonial declarada Patrimonio de la Humanidad, con iglesias barrocas y volcanes que la rodean." },
+                    { n: "Lago de Atitlán", d: "Lago de origen volcánico rodeado por tres volcanes y pueblos indígenas de gran tradición maya." },
+                    { n: "Semuc Champey", d: "Formación natural de piscinas escalonadas de agua turquesa sobre un puente de piedra caliza en plena selva." },
+                    { n: "Chichicastenango", d: "Pueblo del altiplano famoso por su mercado indígena tradicional y la iglesia de Santo Tomás." },
+                    { n: "Volcán de Pacaya", d: "Volcán activo cercano a la capital, popular para caminatas hasta sus campos de lava endurecida." },
+                    { n: "Castillo de San Felipe", d: "Fortificación colonial española del siglo XVII construida para proteger el lago de Izabal de piratas." },
+                    { n: "Quetzaltenango", d: "Segunda ciudad más importante del país, en las tierras altas, con arquitectura neoclásica y clima frío." },
+                    { n: "Playa de Monterrico", d: "Playa de arena volcánica negra en la costa Pacífica, conocida por el anidamiento de tortugas marinas." },
+                    { n: "Fuentes Georginas", d: "Balneario de aguas termales de origen volcánico rodeado de vegetación en las montañas de Quetzaltenango." }
+                ] },
+            
+            "PA": { name: "Panamá", currency: "PAB", history: "Histórico puente del mundo y corazón del comercio marítimo gracias a su posición geográfica e ingeniería interoceánica. Su capital fusiona modernidad financiera con patrimonio histórico.", bbox: "-83.0%2C7.0%2C-77.0%2C10.0",
+                customPlaces: [
+                    { n: "Canal de Panamá", d: "Vía interoceánica de 80 km que conecta el Atlántico y el Pacífico, hito de la ingeniería mundial." },
+                    { n: "Casco Antiguo Panamá", d: "Barrio histórico de la capital con arquitectura colonial, plazas y una vibrante vida cultural nocturna." },
+                    { n: "Bocas del Toro", d: "Archipiélago caribeño de aguas cristalinas, arrecifes de coral y una intensa vida marina." },
+                    { n: "San Blas Guna Yala", d: "Comarca indígena de más de 350 islas paradisíacas administradas por el pueblo Guna." },
+                    { n: "Boquete Chiriquí", d: "Pueblo de montaña rodeado de cafetales, famoso por su café de altura y clima primaveral." },
+                    { n: "Biomuseo", d: "Museo de biodiversidad diseñado por el arquitecto Frank Gehry, dedicado al istmo de Panamá." },
+                    { n: "Calzada de Amador", d: "Paseo costero que une antiguas islas por un camino que ofrece vistas al skyline y al Canal." },
+                    { n: "Isla Contadora", d: "Isla del archipiélago de Las Perlas con playas tranquilas, muy popular entre visitantes de la capital." },
+                    { n: "Valle de Antón", d: "Pueblo asentado dentro de un cráter volcánico, con senderos, aguas termales y clima fresco." },
+                    { n: "Santa Catalina Veraguas", d: "Pueblo costero del Pacífico reconocido internacionalmente por sus olas ideales para el surf." }
+                ] },
+            
+            "SV": { name: "El Salvador", currency: "SVC", history: "Conocido como la 'Tierra de Volcanes'. Es el país más pequeño de Centroamérica, famoso por su calidez humana, sus espectaculares pupusas y sus playas de nivel mundial ideales para el surf.", bbox: "-90.2%2C13.1%2C-87.7%2C14.5",
+                customPlaces: [
+                    { n: "Playa El Tunco", d: "Playa de arena volcánica en la costa del Pacífico, punto de referencia para surfistas de nivel internacional." },
+                    { n: "Joyas de Cerén", d: "Asentamiento agrícola prehispánico preservado bajo cenizas volcánicas, conocido como la 'Pompeya de América'." },
+                    { n: "Parque Nacional El Boquerón", d: "Área natural en torno al cráter del volcán de San Salvador, con senderos y miradores." },
+                    { n: "Lago de Coatepeque", d: "Lago de origen volcánico de aguas azul turquesa rodeado de montañas, ideal para deportes acuáticos." },
+                    { n: "Ruta de las Flores", d: "Recorrido por pueblos coloridos de montaña conocidos por su artesanía, café y paisajes floridos." },
+                    { n: "Volcán de Santa Ana", d: "El volcán más alto del país, con una laguna de color turquesa en su cráter activo." },
+                    { n: "Centro Histórico de San Salvador", d: "Núcleo capitalino con edificios emblemáticos como el Palacio Nacional y el Teatro Nacional." },
+                    { n: "Suchitoto", d: "Pueblo colonial a orillas del lago Suchitlán, reconocido por su arte, cultura y tranquilidad." },
+                    { n: "Parque Nacional El Imposible", d: "Reserva de bosque tropical con gran biodiversidad, considerada una de las más importantes de Centroamérica." },
+                    { n: "Playa El Cuco", d: "Extensa playa de arena oscura en el oriente del país, popular por sus rompientes para surf." }
+                ] },
+            
+            "CR": { name: "Costa Rica", currency: "CRC", history: "Famosa mundialmente por su lema 'Pura Vida' y por albergar cerca del 5% de la biodiversidad del planeta entero en un modelo turístico sostenible ejemplar.", bbox: "-86.0%2C8.0%2C-82.5%2C11.3",
+                customPlaces: [
+                    { n: "Volcán Arenal", d: "Volcán de silueta cónica casi perfecta, rodeado de aguas termales y bosque tropical." },
+                    { n: "Parque Nacional Manuel Antonio", d: "Reserva costera famosa por sus playas, senderos y abundante fauna como monos y perezosos." },
+                    { n: "Bosque Nuboso Monteverde", d: "Ecosistema de niebla permanente con puentes colgantes y una biodiversidad excepcional de aves y orquídeas." },
+                    { n: "Parque Tortuguero", d: "Área protegida de canales y selva conocida como el principal sitio de anidación de tortugas verdes." },
+                    { n: "Puerto Viejo Limon", d: "Pueblo costero caribeño de ambiente relajado, playas de arena negra y cultura afrocaribeña." },
+                    { n: "Parque Nacional Corcovado", d: "Considerado uno de los lugares con mayor biodiversidad del planeta, en la remota península de Osa." },
+                    { n: "Playa Conchal", d: "Playa formada en parte por conchas trituradas de color blanco, con aguas cristalinas en Guanacaste." },
+                    { n: "Catarata Río Celeste", d: "Cascada de color azul turquesa producida por una reacción mineral única, dentro del volcán Tenorio." },
+                    { n: "San José Centro", d: "Capital del país, con el Teatro Nacional, museos y el bullicio de la vida urbana costarricense." },
+                    { n: "Isla del Coco", d: "Isla remota del Pacífico, Patrimonio de la Humanidad, famosa por el buceo con tiburones martillo." }
+                ] },
+
+            "HN": { name: "Honduras", currency: "HNL", history: "Tierra rica en biodiversidad que cuenta con el espectacular arrecife coralino de las Islas de la Bahía y las monumentales ruinas mayas de Copán.", bbox: "-89.4%2C13.0%2C-83.1%2C16.5",
+                customPlaces: [
+                    { n: "Ruinas de Copán", d: "Sitio arqueológico maya reconocido por sus estelas talladas y su escalinata jeroglífica, Patrimonio de la Humanidad." },
+                    { n: "Roatán", d: "Isla caribeña de la Bahía con arrecifes de coral, popular destino de buceo internacional." },
+                    { n: "Utila", d: "Pequeña isla conocida como uno de los lugares más económicos del mundo para certificarse en buceo." },
+                    { n: "Lago de Yojoa", d: "El lago natural más grande del país, rodeado de montañas, cascadas y reservas naturales." },
+                    { n: "La Ceiba", d: "Ciudad costera del Caribe hondureño, puerta de entrada a las Islas de la Bahía." },
+                    { n: "Parque Nacional Pico Bonito", d: "Reserva de montaña y selva tropical con cascadas y una gran diversidad de aves." },
+                    { n: "Fortaleza de San Fernando", d: "Fuerte colonial español en Omoa construido para defender la costa caribeña de ataques piratas." },
+                    { n: "Tegucigalpa Histórica", d: "Capital del país, con su centro colonial declarado Patrimonio Cultural y edificios de la época española." },
+                    { n: "Comayagua Colonial", d: "Antigua capital del país, con uno de los relojes más antiguos de América en su catedral." },
+                    { n: "Cayos Cochinos", d: "Archipiélago protegido de pequeñas islas coralinas frente a la costa caribeña de Honduras." }
+                ] },
+
+            "NI": { name: "Nicaragua", currency: "NIO", history: "Conocida como la tierra de lagos y volcanes, resguarda majestuosas joyas coloniales y una increíble naturaleza salvaje.", bbox: "-87.7%2C10.7%2C-82.5%2C15.1",
+                customPlaces: [
+                    { n: "Isleta de Granada", d: "Conjunto de más de 350 islotes en el lago de Nicaragua, formados por una erupción del volcán Mombacho." },
+                    { n: "León Viejo", d: "Ruinas de la primera ciudad colonial de Nicaragua, sepultada por actividad volcánica y sísmica." },
+                    { n: "Isla de Ometepe", d: "Isla formada por dos volcanes en el lago de Nicaragua, considerada un símbolo natural del país." },
+                    { n: "San Juan del Sur", d: "Pueblo costero del Pacífico reconocido por sus playas de surf y su ambiente bohemio." },
+                    { n: "Volcán Masaya", d: "Uno de los pocos volcanes del mundo donde se puede observar lava activa directamente desde el borde del cráter." },
+                    { n: "Las Isletas", d: "Archipiélago de pequeñas islas de origen volcánico cerca de Granada, ideal para recorridos en bote." },
+                    { n: "Cañón de Somoto", d: "Garganta de roca tallada por un río, popular para actividades de aventura como el tubing." },
+                    { n: "Corn Islands", d: "Dos pequeñas islas caribeñas de aguas cristalinas y ambiente tranquilo, alejadas del turismo masivo." },
+                    { n: "Catarata de San Ramón", d: "Cascada ubicada en la Reserva Biológica Isla de Ometepe, rodeada de bosque tropical." },
+                    { n: "Archipiélago de Solentiname", d: "Conjunto de islas en el lago de Nicaragua, cuna de una reconocida tradición de arte primitivista." }
+                ] },
+
+            "BZ": { name: "Belice", currency: "BZD", history: "Nación centroamericana caribeña conocida por su gran diversidad ecológica, su barrera de coral y su asombroso pasado maya.", bbox: "-89.2%2C15.8%2C-87.8%2C18.5",
+                customPlaces: [
+                    { n: "Gran Agujero Azul", d: "Sumidero marino circular de gran profundidad, uno de los sitios de buceo más famosos del planeta." },
+                    { n: "Caye Caulker", d: "Isla caribeña de ambiente relajado sin autos, conocida por su lema local 'go slow'." },
+                    { n: "San Pedro Ambergris Caye", d: "La isla más grande del país, puerta de entrada a la segunda barrera de coral más extensa del mundo." },
+                    { n: "Ruinas de Caracol", d: "El mayor sitio arqueológico maya de Belice, con la pirámide Caana como su estructura principal." },
+                    { n: "Altun Ha", d: "Sitio arqueológico maya cercano a la costa, conocido por sus templos y por aparecer en el logo de una cerveza local." },
+                    { n: "Placencia", d: "Península costera del sur del país con playas tranquilas y un ambiente pesquero auténtico." },
+                    { n: "Xunantunich", d: "Sitio arqueológico maya con 'El Castillo', una de las estructuras más altas del país." },
+                    { n: "Reserva de Jaguares", d: "Cockscomb Basin, primera reserva del mundo dedicada específicamente a la conservación del jaguar." },
+                    { n: "Lamanai", d: "Antigua ciudad maya a orillas de una laguna, accesible únicamente navegando por el río." },
+                    { n: "Caves Branch", d: "Región de cavernas y ríos subterráneos ideal para recorridos de tubing y espeleología." }
+                ] },
+            
+            "CO": { name: "Colombia", currency: "COP", history: "Nación andina y caribeña dotada de una megabiodiversidad única. Famosa por producir el café más suave del planeta y la riqueza de su cultura musical.", bbox: "-79.0%2C-4.3%2C-66.8%2C13.5",
+                customPlaces: [
+                    { n: "Cartagena de Indias", d: "Ciudad amurallada colonial frente al Caribe, Patrimonio de la Humanidad por su arquitectura y su historia portuaria." },
+                    { n: "Valle de Cocora", d: "Valle andino famoso por sus palmas de cera, la más alta del mundo entre las palmeras." },
+                    { n: "Parque Nacional Tayrona", d: "Reserva costera que combina selva tropical, playas caribeñas y sitios arqueológicos indígenas." },
+                    { n: "Santuario de Las Lajas", d: "Basílica neogótica construida sobre un puente que cruza un cañón, uno de los templos más singulares del continente." },
+                    { n: "Catedral de Sal de Zipaquirá", d: "Iglesia subterránea excavada dentro de una antigua mina de sal, a las afueras de Bogotá." },
+                    { n: "Medellín Metrocable", d: "Sistema de teleférico urbano que conecta barrios de ladera con el centro de la ciudad." },
+                    { n: "Guatapé y El Peñol", d: "Pueblo colorido junto a un embalse, dominado por el imponente monolito rocoso de El Peñol." },
+                    { n: "Caño Cristales", d: "Río conocido como el 'río de los cinco colores' por las plantas acuáticas que tiñen sus aguas." },
+                    { n: "San Andrés Isla", d: "Isla caribeña de mar de siete colores, popular por sus arrecifes y aguas poco profundas." },
+                    { n: "Desierto de la Tatacoa", d: "Paisaje árido de formaciones rocosas rojizas y grises, reconocido por sus cielos ideales para observación astronómica." }
+                ] },
+            
+            "AR": { name: "Argentina", currency: "ARS", history: "Tierra del tango y los grandes glaciares. Su geografía va desde las áridas llanuras del norte hasta los confines australes de la Patagonia.", bbox: "-74.0%2C-55.0%2C-53.0%2C-21.0",
+                customPlaces: [
+                    { n: "Glaciar Perito Moreno", d: "Uno de los pocos glaciares del mundo en expansión, famoso por sus espectaculares desprendimientos de hielo." },
+                    { n: "Cataratas del Iguazú", d: "Sistema de más de 200 saltos de agua compartidos con Brasil, rodeado de selva subtropical." },
+                    { n: "Bariloche", d: "Ciudad andina junto a lagos glaciares, conocida por el chocolate artesanal y los deportes de montaña." },
+                    { n: "La Boca Buenos Aires", d: "Barrio porteño de casas coloridas y cuna del tango, junto al histórico Caminito." },
+                    { n: "Mendoza Viñedos", d: "Región vitivinícola al pie de los Andes, principal productora del vino Malbec argentino." },
+                    { n: "Ushuaia Fin del Mundo", d: "La ciudad más austral del país, puerta de entrada a la Antártida y a la Tierra del Fuego." },
+                    { n: "Quebrada de Humahuaca", d: "Valle andino de formaciones rocosas multicolores y pueblos con fuerte tradición indígena." },
+                    { n: "El Chaltén", d: "Pueblo de montaña considerado la capital nacional del trekking, a los pies del cerro Fitz Roy." },
+                    { n: "Puerto Madryn", d: "Ciudad patagónica conocida por el avistamiento de ballenas francas australes en el golfo Nuevo." },
+                    { n: "Teatro Colón", d: "Uno de los teatros de ópera más reconocidos del mundo por su acústica, en el centro de Buenos Aires." }
+                ] },
+
+            "BR": { name: "Brasil", currency: "BRL", history: "El gigante sudamericano, hogar de la selva amazónica, costas paradisíacas y una de las expresiones culturales más alegres de la Tierra.", bbox: "-74.0%2C-34.0%2C-34.0%2C5.0",
+                customPlaces: [
+                    { n: "Cristo Redentor", d: "Estatua monumental de estilo art déco sobre el cerro del Corcovado, símbolo de Río de Janeiro." },
+                    { n: "Pan de Azúcar", d: "Formación rocosa junto a la bahía de Guanabara, accesible por teleférico con vistas panorámicas de Río." },
+                    { n: "Cataratas del Iguazú Brasil", d: "Lado brasileño de las cataratas compartidas con Argentina, con miradores panorámicos frontales a los saltos." },
+                    { n: "Amazonas Manaos", d: "Puerta de entrada a la selva amazónica, con el histórico Teatro Amazonas en pleno corazón de la ciudad." },
+                    { n: "Salvador de Bahía", d: "Ciudad colonial de fuerte herencia afrobrasileña, con el barrio histórico del Pelourinho." },
+                    { n: "Playa de Copacabana", d: "Emblemática playa urbana de Río de Janeiro, famosa por su paseo de mosaicos ondulados." },
+                    { n: "Fernando de Noronha", d: "Archipiélago volcánico de aguas cristalinas, reconocido por su ecosistema marino protegido." },
+                    { n: "Pelourinho", d: "Centro histórico de Salvador de Bahía, con arquitectura colonial colorida declarada Patrimonio de la Humanidad." },
+                    { n: "Parque Lençóis Maranhenses", d: "Paisaje de dunas de arena blanca con lagunas de agua de lluvia de tonos turquesa." },
+                    { n: "Bonito Mato Grosso", d: "Destino de ecoturismo famoso por sus ríos de aguas cristalinas ideales para el buceo de superficie." }
+                ] },
+
+            "CL": { name: "Chile", currency: "CLP", history: "Franja territorial protegida por la imponente cordillera de los Andes, famosa por sus contrastes geográficos radicales.", bbox: "-76.0%2C-56.0%2C-66.0%2C-18.0",
+                customPlaces: [
+                    { n: "Desierto de Atacama", d: "El desierto no polar más árido del mundo, con paisajes lunares, géiseres y cielos ideales para astronomía." },
+                    { n: "Torres del Paine", d: "Parque nacional patagónico con imponentes torres de granito, glaciares y lagos de color turquesa." },
+                    { n: "Isla de Pascua", d: "Isla remota en el Pacífico famosa por los moáis, monumentales estatuas talladas por el pueblo rapa nui." },
+                    { n: "Valparaíso", d: "Puerto histórico de cerros coloridos, ascensores centenarios y una vibrante escena de arte urbano." },
+                    { n: "Santiago Centro", d: "Capital del país, entre montañas y viñedos, con arquitectura que mezcla lo colonial y lo moderno." },
+                    { n: "Valle de la Luna Chile", d: "Paisaje desértico de formaciones rocosas y dunas que recuerda a la superficie lunar." },
+                    { n: "Laguna Verde Chile", d: "Laguna de tonos verdosos en la alta cordillera del norte, rodeada de volcanes." },
+                    { n: "Pucón Volcán Villarrica", d: "Pueblo turístico junto a un volcán activo, popular para el trekking y los deportes de aventura." },
+                    { n: "Chiloé", d: "Archipiélago sureño famoso por sus iglesias de madera Patrimonio de la Humanidad y sus palafitos." },
+                    { n: "Glaciar Grey", d: "Extenso glaciar dentro de Torres del Paine, alimentado por el campo de hielo patagónico sur." }
+                ] },
+
+            "PE": { name: "Perú", currency: "PEN", history: "Eje del Imperio Incaico y joya arqueológica mundial. Es catalogado hoy en día como uno de los epicentros gastronómicos globales.", bbox: "-81.4%2C-18.4%2C-68.7%2C0.0",
+                customPlaces: [
+                    { n: "Machu Picchu", d: "Ciudadela inca en lo alto de los Andes, una de las nuevas siete maravillas del mundo moderno." },
+                    { n: "Cuzco Colonial", d: "Antigua capital del Imperio Inca, con calles empedradas y arquitectura colonial construida sobre bases incaicas." },
+                    { n: "Líneas de Nazca", d: "Enormes geoglifos trazados en el desierto costero, visibles principalmente desde el aire." },
+                    { n: "Lago Titicaca", d: "El lago navegable más alto del mundo, compartido con Bolivia, con las islas flotantes de los Uros." },
+                    { n: "Huacachina Oasis", d: "Pequeño oasis rodeado de dunas gigantes, popular para el sandboarding y los paseos en buggy." },
+                    { n: "Cañón del Colca", d: "Uno de los cañones más profundos del mundo, hogar del imponente cóndor andino." },
+                    { n: "Arequipa", d: "Ciudad conocida como la 'Ciudad Blanca' por sus edificios de sillar volcánico, rodeada de volcanes." },
+                    { n: "Lima Plaza de Armas", d: "Núcleo histórico de la capital peruana, con la Catedral y el Palacio de Gobierno." },
+                    { n: "Paracas", d: "Reserva costera del Pacífico famosa por su fauna marina y las cercanas Islas Ballestas." },
+                    { n: "Chan Chan", d: "La mayor ciudad de adobe de la América precolombina, antigua capital del reino Chimú." }
+                ] },
+
+            "VE": { name: "Venezuela", currency: "VES", history: "Territorio bendecido con imponentes mesetas tepuyes, llanos extensos y hermosas playas caribeñas.", bbox: "-73.4%2C0.6%2C-59.8%2C12.2",
+                customPlaces: [
+                    { n: "Salto Ángel", d: "La catarata ininterrumpida más alta del mundo, ubicada en el Parque Nacional Canaima." },
+                    { n: "Los Roques", d: "Archipiélago caribeño de arena blanca y aguas turquesa, considerado un paraíso natural protegido." },
+                    { n: "Parque Nacional Canaima", d: "Extensa reserva de tepuyes, la meseta rocosa milenaria que inspiró paisajes de ciencia ficción." },
+                    { n: "Isla de Margarita", d: "La 'Perla del Caribe', destino de playas, fuertes coloniales y una intensa vida turística." },
+                    { n: "Mérida Venezuela", d: "Ciudad andina conocida por tener el teleférico más alto y largo del mundo." },
+                    { n: "Médanos de Coro", d: "Campo de dunas desérticas junto al Caribe, un paisaje único en la región." },
+                    { n: "Colonia Tovar", d: "Pueblo de tradición alemana en la montaña, fundado por inmigrantes en el siglo XIX." },
+                    { n: "Parque Nacional Morrocoy", d: "Archipiélago de cayos e islotes de arena blanca en la costa caribeña central." },
+                    { n: "Monte Roraima", d: "Tepuy fronterizo entre tres países, con formaciones rocosas y ecosistemas únicos en su cima." },
+                    { n: "Galipán", d: "Pueblo de montaña sobre Caracas, famoso por sus flores y su clima fresco de altura." }
+                ] },
+
+            "EC": { name: "Ecuador", currency: "ECS", history: "Nación equinoccial que une la majestuosidad volcánica de los Andes con la riqueza biológica del archipiélago de Galápagos.", bbox: "-81.0%2C-5.0%2C-75.0%2C1.5",
+                customPlaces: [
+                    { n: "Islas Galápagos", d: "Archipiélago volcánico que inspiró la teoría de la evolución de Darwin, con fauna endémica única." },
+                    { n: "Centro Histórico de Quito", d: "Uno de los cascos coloniales mejor conservados de América, Patrimonio de la Humanidad." },
+                    { n: "Baños de Agua Santa", d: "Pueblo de aventura al pie de un volcán activo, famoso por sus aguas termales y cascadas." },
+                    { n: "Mitad del Mundo", d: "Monumento que marca la línea ecuatorial, cerca de Quito, con museos etnográficos." },
+                    { n: "Cuenca Colonial", d: "Ciudad andina de arquitectura colonial y republicana, célebre por sus sombreros de paja toquilla." },
+                    { n: "Volcán Cotopaxi", d: "Uno de los volcanes activos más altos del mundo, con un cono nevado casi perfecto." },
+                    { n: "Montañita", d: "Pueblo costero del Pacífico conocido por sus olas para surf y ambiente relajado." },
+                    { n: "Laguna de Quilotoa", d: "Laguna de aguas verdes formada en el cráter de un volcán extinto en los Andes." },
+                    { n: "Otavalo", d: "Pueblo andino famoso por uno de los mercados indígenas de artesanías más grandes de Sudamérica." },
+                    { n: "Parque Nacional Yasuní", d: "Una de las áreas de mayor biodiversidad del planeta, en plena selva amazónica ecuatoriana." }
+                ] },
+
+            "DO": { name: "República Dominicana", currency: "DOP", history: "Primer asentamiento colonial de las Américas. Destaca por su invaluable valor arquitectónico e idílicas costas.", bbox: "-72.1%2C17.5%2C-68.3%2C20.0",
+                customPlaces: [
+                    { n: "Punta Cana", d: "Extensa franja de playas de arena blanca y aguas turquesa en el este del país." },
+                    { n: "Zona Colonial de Santo Domingo", d: "El primer asentamiento europeo permanente de América, Patrimonio de la Humanidad." },
+                    { n: "Bahía de las Águilas", d: "Considerada una de las playas más prístinas del Caribe, dentro de un parque natural protegido." },
+                    { n: "Samaná", d: "Península costera famosa por el avistamiento de ballenas jorobadas entre enero y marzo." },
+                    { n: "Isla Saona", d: "Isla del sureste rodeada de aguas cristalinas, dentro del Parque Nacional Cotubanamá." },
+                    { n: "Puerto Plata", d: "Ciudad costera del norte con un teleférico que sube al Pico Isabel de Torres." },
+                    { n: "Dunas de Baní", d: "Campo de dunas de arena junto al mar Caribe, un paisaje desértico poco común en la región." },
+                    { n: "Jarabacoa", d: "Pueblo de montaña conocido como la 'Suiza dominicana', con ríos y cascadas." },
+                    { n: "Altos de Chavón", d: "Villa de estilo mediterráneo medieval construida como centro artístico y cultural." },
+                    { n: "Las Terrenas", d: "Pueblo costero de la península de Samaná con playas rodeadas de palmeras y cocoteros." }
+                ] },
+
+            "CU": { name: "Cuba", currency: "CUP", history: "La isla mayor de las Antillas. Un crisol de tradiciones rítmicas, autos clásicos y hitos sociopolíticos mundiales.", bbox: "-85.0%2C19.7%2C-74.0%2C23.3",
+                customPlaces: [
+                    { n: "La Habana Vieja", d: "Casco histórico de la capital cubana, con arquitectura colonial y autos clásicos, Patrimonio de la Humanidad." },
+                    { n: "Varadero", d: "La playa más famosa del país, con más de 20 km de arena blanca en el Caribe." },
+                    { n: "Viñales", d: "Valle agrícola rodeado de mogotes, formaciones rocosas cubiertas de vegetación tropical." },
+                    { n: "Trinidad Cuba", d: "Ciudad colonial con calles empedradas, considerada uno de los conjuntos urbanos mejor conservados del Caribe." },
+                    { n: "Cienfuegos", d: "Ciudad conocida como la 'Perla del Sur', con arquitectura neoclásica de influencia francesa." },
+                    { n: "Santiago de Cuba", d: "Segunda ciudad más importante del país, cuna de tradiciones musicales como el son cubano." },
+                    { n: "Cayo Coco", d: "Isla del archipiélago Jardines del Rey, con playas de arena blanca y aguas poco profundas." },
+                    { n: "El Malecón Habana", d: "Extenso paseo marítimo de la capital, punto de encuentro social frente al mar." },
+                    { n: "Baracoa", d: "Primera villa fundada por los españoles en Cuba, rodeada de montañas y selva tropical." },
+                    { n: "Cayo Largo", d: "Isla del sur del país reconocida por sus playas vírgenes y anidación de tortugas marinas." }
+                ] },
+
+            "DE": { name: "Alemania", currency: "EUR", history: "Motor industrial centroeuropeo, rico en historia filosófica, grandes bosques y castillos emblemáticos.", bbox: "5.8%2C47.2%2C15.1%2C55.1",
+                customPlaces: [
+                    { n: "Castillo de Neuschwanstein", d: "Castillo del siglo XIX construido por el rey Luis II de Baviera, inspiración de castillos de cuento." },
+                    { n: "Puerta de Brandeburgo", d: "Monumento neoclásico en Berlín, símbolo histórico de la reunificación alemana." },
+                    { n: "Catedral de Colonia", d: "Catedral gótica de dos torres, Patrimonio de la Humanidad y uno de los templos más altos de Europa." },
+                    { n: "Selva Negra", d: "Región boscosa de colinas y pueblos tradicionales, cuna del reloj de cuco y la tarta homónima." },
+                    { n: "Múnich Marienplatz", d: "Plaza central de Múnich, con el ayuntamento gótico y su famoso carrillón mecánico." },
+                    { n: "Muro de Berlín", d: "Vestigios del muro que dividió la ciudad durante la Guerra Fría, hoy galería de arte urbano." },
+                    { n: "Heidelberg", d: "Ciudad universitaria a orillas del río Neckar, dominada por las ruinas de su castillo renacentista." },
+                    { n: "Valle del Rin", d: "Tramo fluvial bordeado de viñedos, castillos medievales y pueblos pintorescos declarado Patrimonio de la Humanidad." },
+                    { n: "Rothenburg ob der Tauber", d: "Pueblo medieval amurallado, uno de los mejor conservados de la ruta romántica alemana." },
+                    { n: "Isla de los Museos", d: "Complejo de cinco museos en el centro de Berlín, Patrimonio de la Humanidad." }
+                ] },
+
+            "FR": { name: "Francia", currency: "EUR", history: "Referente cultural universal de la alta cocina, la moda y el arte, con herencias arquitectónicas invaluables.", bbox: "-5.0%2C42.3%2C8.2%2C51.1",
+                customPlaces: [
+                    { n: "Torre Eiffel", d: "Torre de hierro de 330 metros construida en 1889, símbolo icónico de París y de Francia." },
+                    { n: "Museo del Louvre", d: "El museo de arte más visitado del mundo, hogar de obras como la Mona Lisa." },
+                    { n: "Palacio de Versalles", d: "Antigua residencia real de opulentos jardines y la célebre Galería de los Espejos." },
+                    { n: "Mont Saint-Michel", d: "Islote rocoso con una abadía medieval, rodeado por mareas que pueden aislarlo del continente." },
+                    { n: "Niza Costa Azul", d: "Ciudad mediterránea de la Riviera Francesa, con su famoso Paseo de los Ingleses." },
+                    { n: "Catedral de Notre Dame", d: "Catedral gótica medieval en la isla de la Cité, símbolo religioso y arquitectónico de París." },
+                    { n: "Campos Elíseos", d: "Avenida parisina que conecta el Arco del Triunfo con la Plaza de la Concordia." },
+                    { n: "Valle del Loira", d: "Región de castillos renacentistas y viñedos a orillas del río más largo de Francia." },
+                    { n: "Chamonix", d: "Pueblo alpino al pie del Mont Blanc, cuna del esquí y el alpinismo moderno." },
+                    { n: "Carcasona", d: "Ciudadela medieval fortificada con doble muralla, una de las mejor conservadas de Europa." }
+                ] },
+
+            "ES": { name: "España", currency: "EUR", history: "Península ibérica rica en influencias romanas y árabes, famosa por sus monumentos mundiales y dieta mediterránea.", bbox: "-9.3%2C36.0%2C4.3%2C43.8",
+                customPlaces: [
+                    { n: "La Sagrada Familia", d: "Basílica inconclusa diseñada por Antoni Gaudí, ícono modernista de Barcelona y Patrimonio de la Humanidad." },
+                    { n: "La Alhambra de Granada", d: "Fortaleza y palacio nazarí famoso por sus intrincados patios y jardines del Generalife." },
+                    { n: "Museo del Prado", d: "Uno de los museos de pintura clásica más importantes del mundo, en el centro de Madrid." },
+                    { n: "Plaza Mayor de Madrid", d: "Plaza histórica porticada, escenario tradicional de mercados, eventos y celebraciones madrileñas." },
+                    { n: "Alcázar de Sevilla", d: "Palacio real de arquitectura mudéjar, el más antiguo de Europa aún en uso por la corona." },
+                    { n: "Mezquita de Córdoba", d: "Antigua mezquita convertida en catedral, famosa por su bosque de arcos bicolor." },
+                    { n: "Ibiza", d: "Isla balear reconocida mundialmente por su vida nocturna, calas y patrimonio fenicio." },
+                    { n: "Santiago de Compostela", d: "Ciudad meta del Camino de Santiago, con su catedral románica de peregrinación." },
+                    { n: "Parque Güell", d: "Parque público diseñado por Gaudí, con mosaicos de trencadís y vistas sobre Barcelona." },
+                    { n: "San Sebastián", d: "Ciudad costera del País Vasco famosa por la bahía de La Concha y su gastronomía de alta cocina." }
+                ] },
+
+            "IT": { name: "Italia", currency: "EUR", history: "Cuna del Imperio Romano y del Renacimiento artístico. Cuenta con la mayor concentración de Patrimonios de la Humanidad.", bbox: "6.6%2C36.6%2C18.5%2C47.1",
+                customPlaces: [
+                    { n: "Coliseo Romano", d: "Anfiteatro del Imperio Romano, el más grande jamás construido, símbolo de la Roma antigua." },
+                    { n: "Canales de Venecia", d: "Red de canales navegables en góndola que atraviesan una ciudad construida sobre islotes de laguna." },
+                    { n: "Catedral de Florencia", d: "Catedral renacentista coronada por la célebre cúpula diseñada por Brunelleschi." },
+                    { n: "Torre de Pisa", d: "Campanario medieval famoso por su inclinación involuntaria debido a un terreno inestable." },
+                    { n: "Costa Amalfitana", d: "Litoral escarpado del sur de Italia, con pueblos coloridos suspendidos sobre acantilados." },
+                    { n: "Pompeya", d: "Ciudad romana sepultada por la erupción del Vesubio en el año 79, conservada casi intacta." },
+                    { n: "El Vaticano", d: "Estado independiente más pequeño del mundo, sede de la Basílica de San Pedro y la Capilla Sixtina." },
+                    { n: "Duomo de Milán", d: "Catedral gótica con miles de estatuas y agujas, símbolo religioso y arquitectónico de Milán." },
+                    { n: "Lago de Como", d: "Lago alpino rodeado de villas históricas, popular retiro de la alta sociedad europea." },
+                    { n: "Panteón de Roma", d: "Antiguo templo romano con la cúpula de hormigón sin refuerzo más grande construida en su época." }
+                ] },
+            
+            "CN": { name: "China", currency: "CNY", history: "Una de las civilizaciones continuas más antiguas. Mezcla monumentos dinásticos imperiales con megaciudades tecnológicas.", bbox: "73.0%2C18.0%2C135.0%2C53.0",
+                customPlaces: [
+                    { n: "Gran Muralla China", d: "Sistema de fortificaciones de miles de kilómetros construido a lo largo de siglos para defender el territorio." },
+                    { n: "Ciudad Prohibida", d: "Antiguo palacio imperial en Pekín, residencia de los emperadores durante casi 500 años." },
+                    { n: "Guerreros de Terracota", d: "Ejército de miles de figuras de terracota enterradas para proteger la tumba del primer emperador chino." },
+                    { n: "Río Li en Guilin", d: "Río rodeado de picos kársticos que ha inspirado la pintura tradicional china durante siglos." },
+                    { n: "El Bund Shanghái", d: "Paseo ribereño histórico frente al río Huangpu, con vistas al moderno distrito de Pudong." },
+                    { n: "Palacio de Potala", d: "Antigua residencia de los Dalái Lamas en Lhasa, símbolo religioso y arquitectónico del Tíbet." },
+                    { n: "Parque Zhangjiajie", d: "Parque natural de pilares rocosos de arenisca que inspiró paisajes de ciencia ficción." },
+                    { n: "Palacio de Verano Pekín", d: "Antiguo complejo imperial de jardines, lagos y pabellones cerca de la capital." },
+                    { n: "Chengdu Pandas", d: "Centro de conservación dedicado a la cría y protección del panda gigante." },
+                    { n: "Gran Buda de Leshan", d: "La estatua de Buda tallada en piedra más grande del mundo, junto a la confluencia de tres ríos." }
+                ] },
+            
+            "JP": { name: "Japón", currency: "JPY", history: "El imperio del sol naciente. Equilibra perfectamente templos budistas antiguos con robótica de vanguardia y neones futuristas.", bbox: "129.0%2C31.0%2C146.0%2C45.5",
+                customPlaces: [
+                    { n: "Monte Fuji", d: "El volcán más alto de Japón, montaña sagrada y símbolo nacional visible desde Tokio en días despejados." },
+                    { n: "Fushimi Inari Taisha", d: "Santuario sintoísta famoso por sus miles de puertas torii de color naranja en fila." },
+                    { n: "Cruce de Shibuya", d: "El cruce peatonal más transitado del mundo, en el corazón comercial de Tokio." },
+                    { n: "Castillo de Himeji", d: "Considerado el castillo mejor conservado de Japón, apodado el 'castillo de la garza blanca'." },
+                    { n: "Parque de Nara", d: "Parque donde cientos de ciervos sagrados conviven libremente con los visitantes." },
+                    { n: "Bosque de Bambú de Arashiyama", d: "Sendero natural rodeado de altísimos tallos de bambú en las afueras de Kioto." },
+                    { n: "Memorial de Hiroshima", d: "Sitio dedicado a la memoria de las víctimas del bombardeo atómico de 1945, Patrimonio de la Humanidad." },
+                    { n: "Dotonbori Osaka", d: "Distrito de entretenimiento y gastronomía callejera famoso por sus letreros luminosos gigantes." },
+                    { n: "Santuario Itsukushima", d: "Santuario sintoísta famoso por su torii flotante sobre el mar durante la marea alta." },
+                    { n: "Shirakawa-go", d: "Pueblo de montaña con casas tradicionales de techos de paja en forma de manos juntas en oración." }
+                ] },
+            
+            "SA": { name: "Arabia Saudita", currency: "SAR", history: "Cuna espiritual del Islam en Medio Oriente. Redefine actualmente su infraestructura mediante megaproyectos futuristas.", bbox: "34.5%2C16.5%2C55.6%2C32.2",
+                customPlaces: [
+                    { n: "Meca Masjid al-Haram", d: "La mezquita más grande del mundo, que rodea la Kaaba, lugar más sagrado del Islam." },
+                    { n: "Al-Ula Madain Saleh", d: "Sitio arqueológico de tumbas talladas en roca, herencia del antiguo pueblo nabateo." },
+                    { n: "Riad Kingdom Centre", d: "Rascacielos emblemático de la capital saudí, con un mirador en su arco superior." },
+                    { n: "Yeda Histórica", d: "Barrio Al-Balad de arquitectura tradicional de coral, puerta histórica de entrada a La Meca." },
+                    { n: "Borde del Mundo Riad", d: "Formación rocosa escarpada en el desierto, popular para senderismo cerca de la capital." },
+                    { n: "Diriyah", d: "Cuna histórica de la dinastía saudí, con ruinas de adobe restauradas junto a Riad." },
+                    { n: "Islas del Mar Rojo", d: "Archipiélago de islas vírgenes en desarrollo turístico, con arrecifes de coral protegidos." },
+                    { n: "Abha", d: "Ciudad de montaña en el suroeste del país, conocida por su clima fresco y terrazas verdes." },
+                    { n: "Medina Al-Masjid an-Nabawi", d: "Mezquita del Profeta en Medina, segundo lugar más sagrado del Islam." },
+                    { n: "NEOM The Line", d: "Megaproyecto urbano futurista en desarrollo, concebido como una ciudad lineal sin automóviles." }
+                ] },
+            
+            "QA": { name: "Qatar", currency: "QAR", history: "Península del Golfo Pérsico que evolucionó de la pesca marina a alzarse como una potencia de lujo y vanguardia arquitectónica.", bbox: "50.7%2C24.5%2C51.7%2C26.2",
+                customPlaces: [
+                    { n: "Souq Waqif", d: "Mercado tradicional de Doha con callejones restaurados, tiendas de especias y textiles." },
+                    { n: "Museo de Arte Islámico Doha", d: "Museo diseñado por I.M. Pei dedicado al arte islámico de más de mil años de historia." },
+                    { n: "The Pearl-Qatar", d: "Isla artificial de lujo con marinas, boutiques y desarrollos residenciales frente al Golfo Pérsico." },
+                    { n: "Desierto de Doha", d: "Zona desértica al sur de la capital, popular para excursiones en 4x4 y acampada." },
+                    { n: "Katara Cultural Village", d: "Complejo cultural junto al mar con anfiteatro, galerías y arquitectura tradicional del Golfo." },
+                    { n: "Museo Nacional de Qatar", d: "Museo de arquitectura contemporánea inspirada en la 'rosa del desierto', dedicado a la historia del país." },
+                    { n: "Lusail Stadium", d: "Estadio insignia construido para la Copa Mundial de fútbol de 2022." },
+                    { n: "Aspire Park", d: "Extenso parque urbano con la Torre Aspire y espacios deportivos al aire libre." },
+                    { n: "Banana Island Qatar", d: "Isla artificial en forma de plátano, con playas y complejos turísticos frente a Doha." },
+                    { n: "Al Zubarah Fort", d: "Fortaleza histórica costera, Patrimonio de la Humanidad, vestigio de un antiguo asentamiento pesquero y perlero." }
+                ] },
+            
+            "MA": { name: "Marruecos", currency: "MAD", history: "Puerta norteafricana de encanto árabe y bereber, famosa por sus zocos, ciudadelas fortificadas y el desierto.", bbox: "-13.0%2C27.5%2C-1.0%2C36.0",
+                customPlaces: [
+                    { n: "Plaza Jemaa el-Fna", d: "Plaza central de Marrakech llena de puestos de comida, encantadores de serpientes y música en vivo." },
+                    { n: "Mezquita Hassan II", d: "Una de las mezquitas más grandes del mundo, construida parcialmente sobre el océano Atlántico en Casablanca." },
+                    { n: "Chefchaouen", d: "Conocida como la 'ciudad azul' por sus calles y edificios pintados en tonos añil." },
+                    { n: "Desierto de Merzouga", d: "Puerta de entrada a las dunas del Sahara, famoso por sus paseos en camello al atardecer." },
+                    { n: "Fez el-Bali", d: "Medina medieval de Fez, una de las zonas peatonales más grandes y antiguas del mundo." },
+                    { n: "Aït Benhaddou", d: "Ciudadela de adobe fortificada, escenario de numerosas producciones cinematográficas internacionales." },
+                    { n: "Gargantas del Todra", d: "Cañón de paredes rocosas verticales, popular para el senderismo y la escalada." },
+                    { n: "Esauira", d: "Ciudad costera atlántica de murallas portuguesas, famosa por sus vientos ideales para windsurf." },
+                    { n: "Palacio de la Bahía", d: "Palacio del siglo XIX en Marrakech, con patios ajardinados y detalles de artesanía marroquí." },
+                    { n: "Casbah de los Udayas", d: "Fortaleza histórica en Rabat con vistas al océano y un jardín andalusí interior." }
+                ] },
+            
+            "TR": { name: "Turquía", currency: "TRY", history: "Puente continental euroasiático, antiguo núcleo de los imperios Bizantino y Otomano con una riqueza arqueológica única.", bbox: "26.0%2C36.0%2C45.0%2C42.0",
+                customPlaces: [
+                    { n: "Santa Sofía", d: "Antigua basílica bizantina convertida en mezquita, símbolo arquitectónico de Estambul con casi 1.500 años de historia." },
+                    { n: "Capadocia", d: "Región de formaciones rocosas volcánicas conocida por sus paseos en globo aerostático al amanecer." },
+                    { n: "Palacio de Topkapi", d: "Antigua residencia de los sultanes otomanos, con vistas al Bósforo y una vasta colección de tesoros." },
+                    { n: "Pamukkale", d: "Terrazas de travertino blanco formadas por aguas termales calcáreas, junto a la antigua Hierápolis." },
+                    { n: "Éfeso", d: "Una de las ciudades grecorromanas mejor conservadas, con la fachada de la Biblioteca de Celso." },
+                    { n: "Gran Bazar de Estambul", d: "Uno de los mercados cubiertos más antiguos y grandes del mundo, con miles de tiendas." },
+                    { n: "Mezquita Azul", d: "Mezquita otomana famosa por los azulejos azules de su interior y sus seis minaretes." },
+                    { n: "Teatro de Hierápolis", d: "Anfiteatro romano bien conservado junto a las terrazas de Pamukkale." },
+                    { n: "Monte Nemrut", d: "Cima montañosa con enormes cabezas de estatuas de un antiguo santuario real." },
+                    { n: "Antalya", d: "Ciudad costera del Mediterráneo turco, puerta de entrada a la llamada Riviera Turca." }
+                ] }
+        };
+
+        // --- 3. INICIALIZADOR DINÁMICO DE SELECTORES ---
+        function initializeCurrencySelectors() {
+            const fromSelect = document.getElementById("convert-from");
+            const toSelect = document.getElementById("convert-to");
+
+            fromSelect.innerHTML = "";
+            toSelect.innerHTML = "";
+
+            for (const code in currencies) {
+                const opt1 = document.createElement("option");
+                opt1.value = code;
+                opt1.textContent = code;
+                fromSelect.appendChild(opt1);
+
+                const opt2 = document.createElement("option");
+                opt2.value = code;
+                opt2.textContent = `${code} - ${currencies[code].name}`;
+                if(code === "USD") opt2.selected = true; 
+                toSelect.appendChild(opt2);
+            }
+        }
+
+        // --- 3.1 CLASIFICADOR DE CARACTERÍSTICAS POR DESTINO (sin imágenes externas) ---
+        // Cada categoría define palabras clave para detectar el tipo de lugar a partir de su nombre,
+        // un ícono de referencia (emoji) y una etiqueta de característica.
+        const placeCategories = [
+            { keywords: ["playa", "bahía", "bahia", "isla", "cayo", "caye", "costa", "cabo", "banana island", "arrecife", "agujero azul"], icon: "🏖️", tag: "Playa / Costa" },
+            { keywords: ["volcán", "volcan", "cráter", "crater"], icon: "🌋", tag: "Volcán" },
+            { keywords: ["catarata", "cascada", "salto", "cataratas"], icon: "💦", tag: "Cascada" },
+            { keywords: ["lago", "laguna", "titicaca"], icon: "🏞️", tag: "Lago / Laguna" },
+            { keywords: ["glaciar"], icon: "🧊", tag: "Glaciar" },
+            { keywords: ["desierto", "dunas", "médanos", "medanos", "atacama"], icon: "🏜️", tag: "Desierto" },
+            { keywords: ["parque nacional", "reserva", "bosque", "selva", "yasuní", "yasuni", "corcovado", "canaima"], icon: "🌳", tag: "Naturaleza" },
+            { keywords: ["cañón", "canon", "gargantas", "quebrada"], icon: "⛰️", tag: "Cañón / Montaña" },
+            { keywords: ["ruinas", "pirámide", "piramide", "chichén", "chichen", "tikal", "machu picchu", "teotihuacán", "teotihuacan", "guerreros de terracota", "palenque", "pompeya", "copán", "copan", "líneas de nazca", "lineas de nazca", "chan chan", "aït benhaddou", "ait benhaddou"], icon: "🏛️", tag: "Sitio Arqueológico" },
+            { keywords: ["castillo", "fortaleza", "muralla", "gran muralla", "alcázar", "alcazar", "palacio", "kremlin", "topkapi", "himeji"], icon: "🏰", tag: "Histórico / Fortificación" },
+            { keywords: ["catedral", "basílica", "basilica", "mezquita", "santuario", "iglesia", "masjid", "meca", "medina al", "sagrada familia", "santa sofía", "santa sofia"], icon: "⛪", tag: "Religioso" },
+            { keywords: ["museo", "galería", "galeria", "prado", "louvre"], icon: "🖼️", tag: "Museo / Arte" },
+            { keywords: ["centro histórico", "centro historico", "casco antiguo", "zona colonial", "ciudad colonial", "colonial", "antigua guatemala", "cuzco colonial", "trinidad cuba", "viejo quebec"], icon: "🏘️", tag: "Casco Histórico" },
+            { keywords: ["plaza", "zócalo", "zocalo", "malecón", "malecon", "bazar", "souq", "jemaa el-fna", "torre", "puente", "skyline", "the pearl", "the line"], icon: "🏙️", tag: "Urbano / Emblemático" },
+            { keywords: ["parque", "disneyland"], icon: "🎡", tag: "Parque / Recreación" }
+        ];
+
+        function getPlaceMeta(destinationName) {
+            const lower = destinationName.toLowerCase();
+            const matched = [];
+            for (const category of placeCategories) {
+                if (matched.length >= 2) break;
+                const found = category.keywords.some(kw => lower.includes(kw));
+                if (found) matched.push(category);
+            }
+            if (matched.length === 0) {
+                return { icon: "📍", tags: ["Atractivo Turístico"] };
+            }
+            return { icon: matched[0].icon, tags: matched.map(c => c.tag) };
+        }
+
+        // --- 4. ACTUALIZADOR DE PAÍSES Y GENERADOR DE LISTA DE SITIOS (sin fotos externas) ---
+        function updateCountryDetails() {
+            const countryCode = document.getElementById("country-selector").value;
+            const data = countriesData[countryCode] || countriesData["GT"];
+
+            // A. Cambiar Textos Generales e Historia
+            document.getElementById("country-info-title").innerText = `Historia de ${data.name}`;
+            document.getElementById("country-history").innerText = data.history;
+
+            // B. Ajustar automáticamente la divisa sugerida en el origen del conversor
+            document.getElementById("convert-from").value = data.currency;
+
+            // C. Actualizar mapa interactivo de OpenStreetMap
+            document.getElementById("country-map").src = `https://www.openstreetmap.org/export/embed.html?bbox=${data.bbox}`;
+
+            // D. Generar las 10 tarjetas con nombres reales, íconos de referencia y características
+            const placesContainer = document.getElementById("places-container");
+            placesContainer.innerHTML = ""; 
+
+            for (let i = 0; i < 10; i++) {
+                const card = document.createElement("div");
+                card.className = "place-card";
+
+                const placeData = (data.customPlaces && data.customPlaces[i]) ? data.customPlaces[i] : { n: `Destino Turístico ${i+1}`, d: `Atractivo turístico representativo de ${data.name}.` };
+                const destinationName = placeData.n;
+                const meta = getPlaceMeta(destinationName);
+                const tagsHtml = meta.tags.map(tag => `<span class="place-tag">${tag}</span>`).join("");
+                const placeDesc = placeData.d;
+
+                card.innerHTML = `
+                    <div class="place-icon">${meta.icon}</div>
+                    <div class="place-content">
+                        <h3 class="place-title">📍 ${destinationName}</h3>
+                        <div class="place-tags">${tagsHtml}</div>
+                        <p class="place-desc">${placeDesc}</p>
+                    </div>
+                `;
+                placesContainer.appendChild(card);
+            }
+            
+            performConversion();
+        }
+
+        // --- 5. LÓGICA MATEMÁTICA DEL CONVERSOR ---
+        function performConversion() {
+            const amount = parseFloat(document.getElementById("convert-amount").value);
+            const from = document.getElementById("convert-from").value;
+            const to = document.getElementById("convert-to").value;
+
+            if (isNaN(amount) || amount <= 0) {
+                document.getElementById("conversion-result").innerText = "Monto no válido";
+                return;
+            }
+
+            const amountInUSD = amount / currencies[from].rate;
+            const targetConversion = amountInUSD * currencies[to].rate;
+
+            const formatter = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById("conversion-result").innerText = 
+                `${formatter.format(amount)} ${from} = ${formatter.format(targetConversion)} ${to}`;
+        }
+
+        // --- 6. TASAS DE CAMBIO EN VIVO (API pública gratuita, sin necesidad de clave) ---
+        // Fuente: open.er-api.com (actualiza aprox. 1 vez al día, base USD).
+        // Si el dispositivo está sin internet o la API falla, la app sigue funcionando
+        // con las tasas estimadas ya cargadas en el código.
+        async function fetchLiveRates() {
+            const statusEl = document.getElementById("rate-status");
+            try {
+                const response = await fetch("https://open.er-api.com/v6/latest/USD");
+                if (!response.ok) throw new Error("Respuesta no válida de la API");
+
+                const data = await response.json();
+                if (data.result !== "success" || !data.rates) throw new Error("Formato inesperado");
+
+                let updatedCount = 0;
+                for (const code in currencies) {
+                    if (data.rates[code] !== undefined) {
+                        currencies[code].rate = data.rates[code];
+                        updatedCount++;
+                    }
+                }
+
+                const fecha = data.time_last_update_utc ? new Date(data.time_last_update_utc) : new Date();
+                const fechaTexto = fecha.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+                statusEl.textContent = `🟢 Tasas en vivo (${updatedCount} divisas actualizadas) — al ${fechaTexto}`;
+                statusEl.className = "rate-status live";
+
+                performConversion();
+            } catch (error) {
+                statusEl.textContent = "🟡 Sin conexión a la API: usando tasas estimadas de referencia";
+                statusEl.className = "rate-status offline";
+            }
+        }
+
+        window.onload = function() {
+            initializeCurrencySelectors();
+            updateCountryDetails();
+            fetchLiveRates();
+        };
+    </script>
+</body>
+</html>
